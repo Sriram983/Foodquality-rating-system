@@ -1,0 +1,9 @@
+com\foodrate\backend\repository\FoodRatingRepository.class
+com\foodrate\backend\controller\FoodController.class
+com\foodrate\backend\config\DataInitializer.class
+com\foodrate\backend\domain\FoodRating.class
+com\foodrate\backend\domain\CategoryRating.class
+com\foodrate\backend\controller\RatingController.class
+com\foodrate\backend\repository\FoodItemRepository.class
+com\foodrate\backend\domain\FoodItem.class
+com\foodrate\backend\BackendApplication.class

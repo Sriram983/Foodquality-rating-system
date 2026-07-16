@@ -1,0 +1,271 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Rate food quality across 5 categories - taste, freshness, presentation, value, and hygiene. Share your culinary experience.">
+    <title>Rate Food — FoodRate</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+</head>
+<body>
+    <div class="bg-glow bg-glow--amber"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <!-- Navigation -->
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="index.html" class="nav-brand">
+                <div class="brand-icon">🍽️</div>
+                FoodRate
+            </a>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="rate.html" class="active">Rate Food</a>
+                <a href="ratings.html">Ratings</a>
+                <a href="leaderboard.html">Leaderboard</a>
+                <a href="compare.html">Compare</a>
+            </div>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation">
+                <span></span><span></span><span></span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Page Header -->
+    <div class="page-header">
+        <div class="container">
+            <div class="section-label">⭐ Submit a Rating</div>
+            <h1>Rate <span class="gradient-text">Food Quality</span></h1>
+            <p>Evaluate your dining experience across 5 quality metrics and help others discover great food.</p>
+        </div>
+    </div>
+
+    <!-- Rate Form Section -->
+    <section class="section" style="padding-top:20px">
+        <div class="container">
+            <div class="rate-form-container">
+                <!-- Main Form -->
+                <div class="rate-form-main">
+                    <form id="rate-form">
+                        <!-- Food Selection -->
+                        <div class="form-group">
+                            <label class="form-label" for="food-select">🍽️ Select Food Item</label>
+                            <select class="form-select" id="food-select" required>
+                                <option value="" disabled selected>Choose a food item...</option>
+                            </select>
+                        </div>
+
+                        <!-- Reviewer Name -->
+                        <div class="form-group">
+                            <label class="form-label" for="reviewer-name">👤 Your Name</label>
+                            <input type="text" class="form-input" id="reviewer-name" placeholder="Enter your name" required>
+                        </div>
+
+                        <!-- Rating Categories -->
+                        <div class="form-group">
+                            <label class="form-label">⭐ Quality Ratings</label>
+                            <p style="font-size:0.85rem;color:var(--text-muted);margin-bottom:16px">Rate each category from 1 to 5 stars</p>
+
+                            <!-- Taste -->
+                            <div class="rating-category-group">
+                                <span class="rating-category-label">🍴 Taste</span>
+                                <div style="display:flex;align-items:center;gap:12px">
+                                    <div class="star-rating">
+                                        <input type="radio" id="taste-5" name="taste" value="5"><label for="taste-5">★</label>
+                                        <input type="radio" id="taste-4" name="taste" value="4"><label for="taste-4">★</label>
+                                        <input type="radio" id="taste-3" name="taste" value="3"><label for="taste-3">★</label>
+                                        <input type="radio" id="taste-2" name="taste" value="2"><label for="taste-2">★</label>
+                                        <input type="radio" id="taste-1" name="taste" value="1"><label for="taste-1">★</label>
+                                    </div>
+                                    <span id="taste-value" style="font-size:0.8rem;color:var(--text-muted);min-width:30px">—</span>
+                                </div>
+                            </div>
+
+                            <!-- Freshness -->
+                            <div class="rating-category-group">
+                                <span class="rating-category-label">🌿 Freshness</span>
+                                <div style="display:flex;align-items:center;gap:12px">
+                                    <div class="star-rating">
+                                        <input type="radio" id="freshness-5" name="freshness" value="5"><label for="freshness-5">★</label>
+                                        <input type="radio" id="freshness-4" name="freshness" value="4"><label for="freshness-4">★</label>
+                                        <input type="radio" id="freshness-3" name="freshness" value="3"><label for="freshness-3">★</label>
+                                        <input type="radio" id="freshness-2" name="freshness" value="2"><label for="freshness-2">★</label>
+                                        <input type="radio" id="freshness-1" name="freshness" value="1"><label for="freshness-1">★</label>
+                                    </div>
+                                    <span id="freshness-value" style="font-size:0.8rem;color:var(--text-muted);min-width:30px">—</span>
+                                </div>
+                            </div>
+
+                            <!-- Presentation -->
+                            <div class="rating-category-group">
+                                <span class="rating-category-label">🎨 Presentation</span>
+                                <div style="display:flex;align-items:center;gap:12px">
+                                    <div class="star-rating">
+                                        <input type="radio" id="presentation-5" name="presentation" value="5"><label for="presentation-5">★</label>
+                                        <input type="radio" id="presentation-4" name="presentation" value="4"><label for="presentation-4">★</label>
+                                        <input type="radio" id="presentation-3" name="presentation" value="3"><label for="presentation-3">★</label>
+                                        <input type="radio" id="presentation-2" name="presentation" value="2"><label for="presentation-2">★</label>
+                                        <input type="radio" id="presentation-1" name="presentation" value="1"><label for="presentation-1">★</label>
+                                    </div>
+                                    <span id="presentation-value" style="font-size:0.8rem;color:var(--text-muted);min-width:30px">—</span>
+                                </div>
+                            </div>
+
+                            <!-- Value for Money -->
+                            <div class="rating-category-group">
+                                <span class="rating-category-label">💰 Value for Money</span>
+                                <div style="display:flex;align-items:center;gap:12px">
+                                    <div class="star-rating">
+                                        <input type="radio" id="value-5" name="value" value="5"><label for="value-5">★</label>
+                                        <input type="radio" id="value-4" name="value" value="4"><label for="value-4">★</label>
+                                        <input type="radio" id="value-3" name="value" value="3"><label for="value-3">★</label>
+                                        <input type="radio" id="value-2" name="value" value="2"><label for="value-2">★</label>
+                                        <input type="radio" id="value-1" name="value" value="1"><label for="value-1">★</label>
+                                    </div>
+                                    <span id="value-value" style="font-size:0.8rem;color:var(--text-muted);min-width:30px">—</span>
+                                </div>
+                            </div>
+
+                            <!-- Hygiene -->
+                            <div class="rating-category-group">
+                                <span class="rating-category-label">🧹 Hygiene</span>
+                                <div style="display:flex;align-items:center;gap:12px">
+                                    <div class="star-rating">
+                                        <input type="radio" id="hygiene-5" name="hygiene" value="5"><label for="hygiene-5">★</label>
+                                        <input type="radio" id="hygiene-4" name="hygiene" value="4"><label for="hygiene-4">★</label>
+                                        <input type="radio" id="hygiene-3" name="hygiene" value="3"><label for="hygiene-3">★</label>
+                                        <input type="radio" id="hygiene-2" name="hygiene" value="2"><label for="hygiene-2">★</label>
+                                        <input type="radio" id="hygiene-1" name="hygiene" value="1"><label for="hygiene-1">★</label>
+                                    </div>
+                                    <span id="hygiene-value" style="font-size:0.8rem;color:var(--text-muted);min-width:30px">—</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Review Text -->
+                        <div class="form-group">
+                            <label class="form-label" for="review-text">📝 Your Review</label>
+                            <textarea class="form-textarea" id="review-text" placeholder="Share your experience... What did you love? What could be improved?" required></textarea>
+                        </div>
+
+                        <!-- Submit -->
+                        <button type="submit" class="btn btn-primary btn-lg" style="width:100%">
+                            Submit Rating ⭐
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Sidebar -->
+                <div class="rate-form-sidebar">
+                    <!-- Rating Guide -->
+                    <div class="card mb-3">
+                        <div class="card-title">📖 Rating Guide</div>
+                        <div style="margin-top:12px">
+                            <div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:0.85rem">
+                                <span style="color:var(--accent-amber)">★★★★★</span>
+                                <span>Exceptional</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:0.85rem">
+                                <span style="color:var(--accent-amber)">★★★★</span><span style="color:var(--text-muted)">☆</span>
+                                <span>Very Good</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:0.85rem">
+                                <span style="color:var(--accent-amber)">★★★</span><span style="color:var(--text-muted)">☆☆</span>
+                                <span>Average</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:0.85rem">
+                                <span style="color:var(--accent-amber)">★★</span><span style="color:var(--text-muted)">☆☆☆</span>
+                                <span>Below Average</span>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:8px;padding:8px 0;font-size:0.85rem">
+                                <span style="color:var(--accent-amber)">★</span><span style="color:var(--text-muted)">☆☆☆☆</span>
+                                <span>Poor</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Scoring Weights -->
+                    <div class="card mb-3">
+                        <div class="card-title">⚖️ Scoring Weights</div>
+                        <p class="card-text" style="margin-top:8px">Our weighted algorithm calculates the overall score:</p>
+                        <div style="margin-top:14px">
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem">
+                                <span>Taste</span><span class="text-amber" style="font-weight:700">30%</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem">
+                                <span>Freshness</span><span class="text-amber" style="font-weight:700">25%</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem">
+                                <span>Presentation</span><span class="text-amber" style="font-weight:700">15%</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem">
+                                <span>Value</span><span class="text-amber" style="font-weight:700">15%</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding:6px 0;font-size:0.85rem">
+                                <span>Hygiene</span><span class="text-amber" style="font-weight:700">15%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Ratings -->
+                    <div class="recent-ratings-widget" id="recent-ratings">
+                        <h3>🕐 Recent Ratings</h3>
+                        <div id="recent-ratings-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div>
+                    <div class="footer-brand">
+                        <div class="brand-icon">🍽️</div>
+                        FoodRate
+                    </div>
+                    <p class="footer-description">The ultimate food quality rating system. Discover, rate, and share the best culinary experiences.</p>
+                </div>
+                <div class="footer-column">
+                    <h4>Navigate</h4>
+                    <a href="index.html">Home</a>
+                    <a href="rate.html">Rate Food</a>
+                    <a href="ratings.html">Browse Ratings</a>
+                    <a href="leaderboard.html">Leaderboard</a>
+                </div>
+                <div class="footer-column">
+                    <h4>Resources</h4>
+                    <a href="leaderboard.html">Leaderboard</a>
+                    <a href="leaderboard.html">Leaderboard</a>
+                    <a href="compare.html">Compare</a>
+                    <a href="#">Privacy Policy</a>
+                </div>
+                <div class="footer-column">
+                    <h4>Categories</h4>
+                    <a href="ratings.html">Italian</a>
+                    <a href="ratings.html">Asian</a>
+                    <a href="ratings.html">Mexican</a>
+                    <a href="ratings.html">Desserts</a>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p class="footer-copy">© 2026 FoodRate. All rights reserved.</p>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Twitter">𝕏</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="GitHub">⌨</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
+

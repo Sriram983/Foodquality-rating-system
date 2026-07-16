@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Food Quality Leaderboard - See the top-ranked foods, category champions, and rating statistics.">
+    <title>Leaderboard — FoodRate</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+    <style>
+        .podium { display: flex; align-items: flex-end; justify-content: center; gap: 16px; margin-bottom: 60px; padding-top: 30px; }
+        .podium-item { text-align: center; border-radius: var(--radius-lg) var(--radius-lg) 0 0; padding: 24px 20px; position: relative; transition: var(--transition-base); }
+        .podium-item:hover { transform: translateY(-6px); }
+        .podium-item--1 { background: linear-gradient(180deg, rgba(234,179,8,0.2), rgba(234,179,8,0.05)); border: 1px solid rgba(234,179,8,0.3); width: 220px; min-height: 280px; order: 2; }
+        .podium-item--2 { background: linear-gradient(180deg, rgba(148,163,184,0.15), rgba(148,163,184,0.05)); border: 1px solid rgba(148,163,184,0.2); width: 190px; min-height: 230px; order: 1; }
+        .podium-item--3 { background: linear-gradient(180deg, rgba(180,83,9,0.15), rgba(180,83,9,0.05)); border: 1px solid rgba(180,83,9,0.2); width: 190px; min-height: 190px; order: 3; }
+        .podium-medal { font-size: 2.5rem; margin-bottom: 8px; }
+        .podium-emoji { font-size: 2.2rem; margin-bottom: 8px; }
+        .podium-name { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; margin-bottom: 4px; }
+        .podium-restaurant { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px; }
+        .podium-score { font-family: var(--font-display); font-weight: 800; font-size: 2rem; }
+        .podium-item--1 .podium-score { color: #eab308; }
+        .podium-item--2 .podium-score { color: #94a3b8; }
+        .podium-item--3 .podium-score { color: #d97706; }
+        .podium-reviews { font-size: 0.75rem; color: var(--text-muted); margin-top: 4px; }
+
+        .rank-table { width: 100%; border-collapse: separate; border-spacing: 0 8px; }
+        .rank-table th { text-align: left; padding: 12px 16px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); font-weight: 600; }
+        .rank-table td { padding: 16px; background: var(--bg-card); border-top: 1px solid var(--bg-glass-border); border-bottom: 1px solid var(--bg-glass-border); }
+        .rank-table tr td:first-child { border-left: 1px solid var(--bg-glass-border); border-radius: var(--radius-md) 0 0 var(--radius-md); }
+        .rank-table tr td:last-child { border-right: 1px solid var(--bg-glass-border); border-radius: 0 var(--radius-md) var(--radius-md) 0; }
+        .rank-table tbody tr { transition: var(--transition-fast); }
+        .rank-table tbody tr:hover td { background: var(--bg-card-hover); }
+        .rank-num { font-family: var(--font-display); font-weight: 800; font-size: 1.1rem; color: var(--text-muted); width: 50px; }
+        .rank-num.top-3 { color: var(--accent-amber); }
+        .rank-food-cell { display: flex; align-items: center; gap: 12px; }
+        .rank-food-emoji { font-size: 1.5rem; }
+        .rank-food-name { font-weight: 600; }
+        .rank-food-rest { font-size: 0.8rem; color: var(--text-muted); }
+        .rank-cat-badge { padding: 4px 12px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; background: rgba(245,158,11,0.1); color: var(--accent-amber); display: inline-block; }
+        .rank-bar { width: 120px; height: 8px; background: rgba(255,255,255,0.05); border-radius: 4px; overflow: hidden; }
+        .rank-bar-fill { height: 100%; border-radius: 4px; background: var(--gradient-primary); }
+        .rank-score { font-family: var(--font-display); font-weight: 800; font-size: 1.2rem; color: var(--accent-amber); }
+
+        .cat-leaders-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+        .cat-leader-card { background: var(--bg-card); border: 1px solid var(--bg-glass-border); border-radius: var(--radius-lg); padding: 24px; text-align: center; transition: var(--transition-base); }
+        .cat-leader-card:hover { transform: translateY(-4px); border-color: rgba(245,158,11,0.2); box-shadow: var(--shadow-glow); }
+        .cat-leader-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: var(--text-muted); margin-bottom: 12px; }
+        .cat-leader-emoji { font-size: 2rem; margin-bottom: 8px; }
+        .cat-leader-name { font-family: var(--font-display); font-weight: 700; margin-bottom: 4px; }
+        .cat-leader-score { font-family: var(--font-display); font-weight: 800; font-size: 1.3rem; color: var(--accent-amber); }
+
+        @media(max-width:768px) { .podium { flex-direction: column; align-items: center; } .podium-item { order: unset !important; width: 100% !important; min-height: auto !important; border-radius: var(--radius-lg); } .cat-leaders-grid { grid-template-columns: 1fr; } .rank-bar { display:none; } }
+    </style>
+</head>
+<body>
+    <div class="bg-glow bg-glow--amber"></div>
+    <div class="bg-glow bg-glow--purple"></div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="index.html" class="nav-brand"><div class="brand-icon">🍽️</div>FoodRate</a>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="rate.html">Rate Food</a>
+                <a href="ratings.html">Ratings</a>
+                <a href="leaderboard.html" class="active">Leaderboard</a>
+                <a href="compare.html">Compare</a>
+            </div>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <div class="section-label">🏆 Rankings</div>
+            <h1>Food <span class="gradient-text">Leaderboard</span></h1>
+            <p>The definitive ranking of every food item based on community ratings.</p>
+        </div>
+    </div>
+
+    <section class="section" style="padding-top:20px">
+        <div class="container">
+            <!-- Podium - Top 3 -->
+            <div class="section-header animate-on-scroll" style="margin-bottom:30px">
+                <div class="section-label">👑 Hall of Fame</div>
+                <h2 class="section-title">Top 3 Champions</h2>
+            </div>
+            <div class="podium animate-on-scroll" id="podium">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Category Champions -->
+            <div class="section-header animate-on-scroll">
+                <div class="section-label">🥇 Category Champions</div>
+                <h2 class="section-title">Best in Each Category</h2>
+                <p class="section-description">The highest-rated food item in every cuisine category.</p>
+            </div>
+            <div class="cat-leaders-grid animate-on-scroll" id="category-leaders">
+                <!-- Populated by JS -->
+            </div>
+
+            <!-- Full Rankings Table -->
+            <div class="section-header animate-on-scroll" style="margin-top:80px">
+                <div class="section-label">📊 Full Rankings</div>
+                <h2 class="section-title">Complete Leaderboard</h2>
+            </div>
+            <div class="animate-on-scroll" style="overflow-x:auto">
+                <table class="rank-table" id="rankings-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Food Item</th>
+                            <th>Category</th>
+                            <th>Rating</th>
+                            <th>Bar</th>
+                            <th>Reviews</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankings-body">
+                        <!-- Populated by JS -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top:none">
+                <p class="footer-copy">© 2026 FoodRate. All rights reserved.</p>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Twitter">𝕏</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="GitHub">⌨</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>

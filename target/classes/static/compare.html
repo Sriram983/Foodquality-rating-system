@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Compare food items side by side. See detailed quality breakdowns and find out which dish wins.">
+    <title>Compare Foods — FoodRate</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍽️</text></svg>">
+    <style>
+        .compare-selector { display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: center; margin-bottom: 50px; }
+        .compare-select-card { background: var(--bg-card); border: 1px solid var(--bg-glass-border); border-radius: var(--radius-lg); padding: 32px; text-align: center; transition: var(--transition-base); }
+        .compare-select-card:hover { border-color: rgba(245,158,11,0.2); }
+        .compare-select-card .form-label { text-align: left; }
+        .compare-vs { font-family: var(--font-display); font-weight: 800; font-size: 2rem; color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+        .compare-vs span { background: var(--gradient-primary); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+        .compare-result { display: none; }
+        .compare-result.visible { display: block; }
+
+        .compare-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 40px; }
+        .compare-food-card { background: var(--bg-card); border: 1px solid var(--bg-glass-border); border-radius: var(--radius-lg); padding: 32px; text-align: center; position: relative; overflow: hidden; }
+        .compare-food-card.winner { border-color: rgba(245,158,11,0.4); box-shadow: var(--shadow-glow); }
+        .compare-food-card.winner::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 4px; background: var(--gradient-primary); }
+        .winner-badge { position: absolute; top: 12px; right: 12px; background: var(--gradient-primary); color: #fff; padding: 4px 14px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 700; display: none; }
+        .compare-food-card.winner .winner-badge { display: block; }
+        .compare-food-emoji { font-size: 3.5rem; margin-bottom: 12px; }
+        .compare-food-name { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin-bottom: 4px; }
+        .compare-food-rest { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 6px; }
+        .compare-food-cat { display: inline-block; padding: 4px 14px; border-radius: var(--radius-full); font-size: 0.75rem; font-weight: 600; background: rgba(245,158,11,0.1); color: var(--accent-amber); margin-bottom: 16px; }
+        .compare-overall { font-family: var(--font-display); font-weight: 800; font-size: 3rem; margin-bottom: 4px; }
+        .compare-overall.amber { color: var(--accent-amber); }
+        .compare-overall-label { font-size: 0.8rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 1px; }
+
+        .compare-bars { max-width: 800px; margin: 0 auto; }
+        .compare-bar-row { display: grid; grid-template-columns: 80px 1fr auto 1fr 80px; gap: 12px; align-items: center; padding: 14px 0; border-bottom: 1px solid rgba(255,255,255,0.04); }
+        .compare-bar-label { font-weight: 600; font-size: 0.9rem; text-align: center; grid-column: 3; }
+        .compare-bar-score { font-family: var(--font-display); font-weight: 700; font-size: 1.1rem; }
+        .compare-bar-score.left { text-align: right; }
+        .compare-bar-score.right { text-align: left; }
+        .compare-bar-track { height: 10px; background: rgba(255,255,255,0.05); border-radius: 5px; overflow: hidden; position: relative; }
+        .compare-bar-fill { height: 100%; border-radius: 5px; transition: width 0.8s ease; }
+        .compare-bar-fill.left { float: right; background: linear-gradient(90deg, rgba(245,158,11,0.3), #f59e0b); }
+        .compare-bar-fill.right { float: left; background: linear-gradient(90deg, #8b5cf6, rgba(139,92,246,0.3)); }
+        .compare-bar-score.left.higher { color: var(--accent-amber); }
+        .compare-bar-score.right.higher { color: var(--accent-purple); }
+
+        .compare-verdict { text-align: center; margin-top: 50px; padding: 40px; background: var(--bg-glass); border: 1px solid var(--bg-glass-border); border-radius: var(--radius-lg); }
+        .verdict-title { font-family: var(--font-display); font-weight: 800; font-size: 1.5rem; margin-bottom: 8px; }
+        .verdict-text { color: var(--text-secondary); font-size: 1rem; line-height: 1.6; }
+
+        @media(max-width:768px) {
+            .compare-selector { grid-template-columns: 1fr; }
+            .compare-vs { padding: 10px 0; }
+            .compare-cards { grid-template-columns: 1fr; }
+            .compare-bar-row { grid-template-columns: 50px 1fr auto 1fr 50px; gap: 6px; }
+            .compare-bar-label { font-size: 0.75rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-glow bg-glow--amber"></div>
+    <div class="bg-glow bg-glow--orange"></div>
+    <div id="toast-container" class="toast-container"></div>
+
+    <nav class="navbar" id="navbar">
+        <div class="container">
+            <a href="index.html" class="nav-brand"><div class="brand-icon">🍽️</div>FoodRate</a>
+            <div class="nav-links" id="nav-links">
+                <a href="index.html">Home</a>
+                <a href="rate.html">Rate Food</a>
+                <a href="ratings.html">Ratings</a>
+                <a href="leaderboard.html">Leaderboard</a>
+                <a href="compare.html" class="active">Compare</a>
+            </div>
+            <button class="nav-toggle" id="nav-toggle" aria-label="Toggle navigation"><span></span><span></span><span></span></button>
+        </div>
+    </nav>
+
+    <div class="page-header">
+        <div class="container">
+            <div class="section-label">⚔️ Head to Head</div>
+            <h1>Compare <span class="gradient-text">Foods</span></h1>
+            <p>Pick two foods and see a detailed side-by-side quality breakdown.</p>
+        </div>
+    </div>
+
+    <section class="section" style="padding-top:20px">
+        <div class="container">
+            <!-- Selectors -->
+            <div class="compare-selector animate-on-scroll">
+                <div class="compare-select-card">
+                    <label class="form-label">🥊 Food A</label>
+                    <select class="form-select" id="compare-food-a">
+                        <option value="" disabled selected>Select first food...</option>
+                    </select>
+                </div>
+                <div class="compare-vs"><span>VS</span></div>
+                <div class="compare-select-card">
+                    <label class="form-label">🥊 Food B</label>
+                    <select class="form-select" id="compare-food-b">
+                        <option value="" disabled selected>Select second food...</option>
+                    </select>
+                </div>
+            </div>
+
+            <div style="text-align:center;margin-bottom:40px" class="animate-on-scroll">
+                <button class="btn btn-primary btn-lg" id="compare-btn">Compare Now ⚔️</button>
+            </div>
+
+            <!-- Results -->
+            <div class="compare-result" id="compare-result">
+                <!-- Food Cards -->
+                <div class="compare-cards" id="compare-cards">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Category Bars -->
+                <div class="section-header" style="margin-top:40px;margin-bottom:30px">
+                    <h2 class="section-title" style="font-size:1.8rem">Category Breakdown</h2>
+                </div>
+                <div class="compare-bars" id="compare-bars">
+                    <!-- Populated by JS -->
+                </div>
+
+                <!-- Verdict -->
+                <div class="compare-verdict" id="compare-verdict">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-bottom" style="border-top:none">
+                <p class="footer-copy">© 2026 FoodRate. All rights reserved.</p>
+                <div class="footer-socials">
+                    <a href="#" aria-label="Twitter">𝕏</a>
+                    <a href="#" aria-label="Instagram">📷</a>
+                    <a href="#" aria-label="GitHub">⌨</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
